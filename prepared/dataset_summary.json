@@ -1,0 +1,114 @@
+{
+  "source_archive": "FER2013.zip",
+  "source_sha256": "7d265049b9468983b0bfe4bfafd0826a14b44701000855940857250325f0e91e",
+  "raw_counts_by_split_and_label": {
+    "train": {
+      "angry": 3995,
+      "disgust": 436,
+      "fear": 4097,
+      "happy": 7215,
+      "sad": 4830,
+      "surprise": 3171,
+      "neutral": 4965
+    },
+    "validation": {
+      "angry": 467,
+      "disgust": 56,
+      "fear": 496,
+      "happy": 895,
+      "sad": 653,
+      "surprise": 415,
+      "neutral": 607
+    },
+    "test": {
+      "angry": 491,
+      "disgust": 55,
+      "fear": 528,
+      "happy": 879,
+      "sad": 594,
+      "surprise": 416,
+      "neutral": 626
+    }
+  },
+  "kept_counts_by_split_and_label": {
+    "train": {
+      "angry": 3833,
+      "disgust": 379,
+      "fear": 3885,
+      "happy": 7085,
+      "sad": 4716,
+      "surprise": 2669,
+      "neutral": 4867
+    },
+    "validation": {
+      "angry": 435,
+      "disgust": 41,
+      "fear": 444,
+      "happy": 865,
+      "sad": 625,
+      "surprise": 296,
+      "neutral": 586
+    },
+    "test": {
+      "angry": 452,
+      "disgust": 38,
+      "fear": 478,
+      "happy": 845,
+      "sad": 573,
+      "surprise": 286,
+      "neutral": 596
+    }
+  },
+  "excluded_counts_by_split_and_reason": {
+    "train": {
+      "duplicate_within_split": 1168,
+      "label_conflict_within_split": 107
+    },
+    "validation": {
+      "duplicate_of_earlier_split": 280,
+      "duplicate_within_split": 15,
+      "label_conflict_within_split": 2
+    },
+    "test": {
+      "duplicate_of_earlier_split": 314,
+      "duplicate_within_split": 7
+    }
+  },
+  "raw_rows": 35887,
+  "kept_rows": 33994,
+  "excluded_rows": 1893,
+  "sample": {
+    "per_split_and_label": 20,
+    "rows": 420,
+    "counts_by_split_and_label": {
+      "train": {
+        "angry": 20,
+        "disgust": 20,
+        "fear": 20,
+        "happy": 20,
+        "sad": 20,
+        "surprise": 20,
+        "neutral": 20
+      },
+      "validation": {
+        "angry": 20,
+        "disgust": 20,
+        "fear": 20,
+        "happy": 20,
+        "sad": 20,
+        "surprise": 20,
+        "neutral": 20
+      },
+      "test": {
+        "angry": 20,
+        "disgust": 20,
+        "fear": 20,
+        "happy": 20,
+        "sad": 20,
+        "surprise": 20,
+        "neutral": 20
+      }
+    },
+    "fingerprint": "8db938219c0e05fc60b3656d478da8e79949a5e61a7a8afbf1d24531f665d343"
+  }
+}

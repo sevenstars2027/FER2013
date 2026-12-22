@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="查看 FER2013 留出测试集上的 DeepFace 预测、误判和 Spark 并行推理结果。">
+  <title>FER2013 人脸表情识别</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container header-inner">
+      <a class="brand" href="#overview">FER2013 <span>表情识别</span></a>
+      <nav aria-label="页面导航">
+        <a href="#overview">测试结果</a>
+        <a href="#inspect">样本复核</a>
+        <a href="#predict">单图识别</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section class="intro" id="overview">
+      <div>
+        <h1>人脸表情识别</h1>
+        <p>查看 DeepFace CNN 在 FER2013 留出测试集上的表现，并复核七类表情的预测与误判。</p>
+      </div>
+      <label class="field model-field">选择模型
+        <select id="model"></select>
+      </label>
+    </section>
+    <p id="load-status" role="status" hidden></p>
+    <div class="metrics" aria-label="所选模型的测试指标">
+      <div class="metric"><span>测试样本</span><strong id="row-count">—</strong></div>
+      <div class="metric"><span>准确率</span><strong id="accuracy">—</strong></div>
+      <div class="metric"><span>Macro-F1</span><strong id="macro-f1">—</strong></div>
+      <div class="metric"><span>最佳验证轮次</span><strong id="epoch">—</strong></div>
+    </div>
+    <div class="result-grid">
+      <section class="panel" aria-labelledby="matrix-title">
+        <h2 id="matrix-title">混淆矩阵</h2>
+        <p class="caption">行是真实类别，列是预测类别。点击单元格查看对应样本。</p>
+        <div class="table-scroll"><table id="matrix" aria-label="七类表情混淆矩阵"></table></div>
+      </section>
+      <section class="panel" aria-labelledby="parallel-title">
+        <h2 id="parallel-title">Spark 并行推理</h2>
+        <p class="caption">同一台物理机，各 Worker 1 核。以各三次实测的中位数比较 HDFS 读图、推理和写盘。</p>
+        <div id="performance" class="performance"></div>
+        <div class="table-scroll model-compare"><table id="comparison" aria-label="模型测试指标对照"></table></div>
+      </section>
+    </div>
+    <section class="panel sample-panel" id="inspect">
+      <div class="section-head">
+        <div>
+          <h2>样本复核</h2>
+          <p class="caption" id="sample-count" aria-live="polite"></p>
+        </div>
+        <div class="filters">
+          <label class="field">真实类别<select id="true-label"></select></label>
+          <label class="field">预测类别<select id="pred-label"></select></label>
+          <label class="switch"><input id="errors-only" type="checkbox">仅看误判</label>
+        </div>
+      </div>
+      <div class="sample-grid" id="samples"></div>
+      <button class="secondary" id="more" type="button" hidden>显示更多</button>
+    </section>
+    <section class="panel upload-panel" id="predict">
+      <div>
+        <h2>单图识别</h2>
+        <p class="caption">上传 2 MB 以内的 JPEG 或 PNG 单人脸部裁剪图。使用当前选中的本地模型。</p>
+        <label class="file-control">选择裁剪图<input type="file" id="upload" accept="image/jpeg,image/png"></label>
+        <p id="upload-status" role="status"></p>
+      </div>
+      <div id="upload-result" class="upload-result" hidden>
+        <img id="upload-preview" alt="上传的脸部裁剪图">
+        <div><strong id="upload-label"></strong><div id="upload-scores"></div></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="detail">
+    <form method="dialog"><button class="secondary close">关闭</button></form>
+    <img id="detail-image" alt="FER2013 测试样本">
+    <h2 id="detail-title"></h2>
+    <p id="detail-id" class="caption"></p>
+    <div id="detail-scores"></div>
+  </dialog>
+</body>
+</html>

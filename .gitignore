@@ -1,0 +1,9 @@
+/.venv/
+/deploy/hdfs/.runtime/
+/deploy/spark/.runtime/
+/spark-warehouse/
+__pycache__/
+*.pyc
+*.tmp
+.train.lock
+.resume.pt

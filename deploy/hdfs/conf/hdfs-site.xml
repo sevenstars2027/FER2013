@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>${env.FER_HDFS_STORAGE}/namenode</value>
+  </property>
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>${env.FER_HDFS_STORAGE}/datanode</value>
+  </property>
+  <property>
+    <name>dfs.replication</name>
+    <value>1</value>
+  </property>
+  <property>
+    <name>dfs.namenode.rpc-bind-host</name>
+    <value>127.0.0.1</value>
+  </property>
+  <property>
+    <name>dfs.namenode.http-address</name>
+    <value>127.0.0.1:${env.FER_HDFS_NN_HTTP_PORT:-9870}</value>
+  </property>
+  <property>
+    <name>dfs.datanode.address</name>
+    <value>127.0.0.1:${env.FER_HDFS_DN_DATA_PORT:-9866}</value>
+  </property>
+  <property>
+    <name>dfs.datanode.ipc.address</name>
+    <value>127.0.0.1:${env.FER_HDFS_DN_IPC_PORT:-9867}</value>
+  </property>
+  <property>
+    <name>dfs.datanode.http.address</name>
+    <value>127.0.0.1:${env.FER_HDFS_DN_HTTP_PORT:-9864}</value>
+  </property>
+</configuration>

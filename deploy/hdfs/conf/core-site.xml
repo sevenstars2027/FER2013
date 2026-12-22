@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://127.0.0.1:${env.FER_HDFS_RPC_PORT:-8020}</value>
+  </property>
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>${env.FER_HDFS_STORAGE}/tmp</value>
+  </property>
+</configuration>

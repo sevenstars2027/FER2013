@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# 打包项目与 DeepFace 源码，向 Spark Standalone 提交 FER2013 批量推理作业
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+if (( $# < 4 )); then
+    printf 'Usage: infer_fer2013 MODEL_DIR DATASET_REPORT HDFS_INPUT HDFS_OUTPUT [spark-emotion options]\n' >&2
+    exit 2
+fi
+model=$(realpath -- "$1")
+report=$(realpath -- "$2")
+input=$3
+output=$4
+shift 4
+python=$(command -v "${FER_MODEL_PYTHON:-python3}")
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+
+# 将依赖 Python 模块打包为 zip，通过 --py-files 分发至各 Executor
+"$python" - "$root" "$scratch/fer2013-code.zip" <<'PY'
+from pathlib import Path
+import sys
+from zipfile import ZIP_DEFLATED, ZipFile
+
+root = Path(sys.argv[1])
+vendor = root / "algorithm/deepface"
+with ZipFile(sys.argv[2], "w", compression=ZIP_DEFLATED) as bundle:
+    for name in ("emotion.py", "prepare_fer2013.py"):
+        bundle.write(root / "src" / name, name)
+    for path in sorted((vendor / "deepface").rglob("*.py")):
+        bundle.write(path, path.relative_to(vendor))
+    bundle.write(vendor / "LICENSE", "LICENSE-DEEPFACE")
+PY
+
+# 分发模型权重与报告文件并提交 spark_emotion.py 推理任务
+"$root/deploy/spark/sparkctl" submit \
+    --executor-memory 768m \
+    --executor-cores 1 \
+    --total-executor-cores "${FER_INFERENCE_CORES:-2}" \
+    --conf "spark.pyspark.python=$python" \
+    --files "$model/best.pth,$model/training.json,$report" \
+    --py-files "$scratch/fer2013-code.zip" \
+    "$root/src/spark_emotion.py" --input "$input" --output "$output" \
+    --dataset-report "$(basename -- "$report")" "$@"

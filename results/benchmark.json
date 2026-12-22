@@ -1,0 +1,826 @@
+{
+  "topology": "standalone workers on a single physical host",
+  "cores_per_worker": 1,
+  "executor_memory_mib": 768,
+  "repeats": 3,
+  "worker_medians": {
+    "1": {
+      "seconds": 13.859,
+      "images_per_second": 235.81
+    },
+    "2": {
+      "seconds": 12.945,
+      "images_per_second": 252.45
+    }
+  },
+  "speedup": 1.0706064117419853,
+  "runs": [
+    {
+      "status": "PASS",
+      "application_id": "app-20261125013639-0000",
+      "master": "spark://127.0.0.1:17077",
+      "mode": "equal",
+      "best_epoch": 10,
+      "dataset_fingerprint": "36d717a9ea22cb8ad354d57a65387ce533f9a32c79d666f33533bf8b89202ba7",
+      "split": "test",
+      "label_order": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "sad",
+        "surprise",
+        "neutral"
+      ],
+      "predictions_hdfs": "hdfs://127.0.0.1:8020/fer2013/results/20261124T173546Z-39819/benchmark/workers-1-run-1",
+      "partitions": 8,
+      "batch_size": 64,
+      "prediction_fingerprint": "f1dd65cf3228186b61955fb63f6a9e9b591982a85bb7087dfcf98362a189dc49",
+      "read_predict_write_seconds": 13.197,
+      "images_per_second": 247.64,
+      "rows": 3268,
+      "accuracy": 0.5201958384332925,
+      "macro_f1": 0.42824074888668323,
+      "confusion_matrix": [
+        [
+          199,
+          0,
+          42,
+          33,
+          131,
+          7,
+          40
+        ],
+        [
+          22,
+          0,
+          3,
+          0,
+          10,
+          2,
+          1
+        ],
+        [
+          87,
+          0,
+          93,
+          34,
+          170,
+          53,
+          41
+        ],
+        [
+          29,
+          0,
+          33,
+          638,
+          107,
+          16,
+          22
+        ],
+        [
+          58,
+          0,
+          40,
+          39,
+          348,
+          14,
+          74
+        ],
+        [
+          22,
+          0,
+          40,
+          19,
+          16,
+          181,
+          8
+        ],
+        [
+          46,
+          0,
+          45,
+          51,
+          202,
+          11,
+          241
+        ]
+      ],
+      "by_class": {
+        "angry": {
+          "support": 452,
+          "recall": 0.44026548672566373,
+          "f1": 0.4349726775956284
+        },
+        "disgust": {
+          "support": 38,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fear": {
+          "support": 478,
+          "recall": 0.19456066945606695,
+          "f1": 0.24031007751937986
+        },
+        "happy": {
+          "support": 845,
+          "recall": 0.7550295857988165,
+          "f1": 0.7691380349608198
+        },
+        "sad": {
+          "support": 573,
+          "recall": 0.6073298429319371,
+          "f1": 0.44701348747591524
+        },
+        "surprise": {
+          "support": 286,
+          "recall": 0.6328671328671329,
+          "f1": 0.6350877192982456
+        },
+        "neutral": {
+          "support": 596,
+          "recall": 0.40436241610738255,
+          "f1": 0.47116324535679377
+        }
+      },
+      "successful_tasks_by_executor": {
+        "0": 24
+      },
+      "workers": 1,
+      "repeat": 1
+    },
+    {
+      "status": "PASS",
+      "application_id": "app-20261125013700-0001",
+      "master": "spark://127.0.0.1:17077",
+      "mode": "equal",
+      "best_epoch": 10,
+      "dataset_fingerprint": "36d717a9ea22cb8ad354d57a65387ce533f9a32c79d666f33533bf8b89202ba7",
+      "split": "test",
+      "label_order": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "sad",
+        "surprise",
+        "neutral"
+      ],
+      "predictions_hdfs": "hdfs://127.0.0.1:8020/fer2013/results/20261124T173546Z-39819/benchmark/workers-1-run-2",
+      "partitions": 8,
+      "batch_size": 64,
+      "prediction_fingerprint": "f1dd65cf3228186b61955fb63f6a9e9b591982a85bb7087dfcf98362a189dc49",
+      "read_predict_write_seconds": 13.859,
+      "images_per_second": 235.81,
+      "rows": 3268,
+      "accuracy": 0.5201958384332925,
+      "macro_f1": 0.42824074888668323,
+      "confusion_matrix": [
+        [
+          199,
+          0,
+          42,
+          33,
+          131,
+          7,
+          40
+        ],
+        [
+          22,
+          0,
+          3,
+          0,
+          10,
+          2,
+          1
+        ],
+        [
+          87,
+          0,
+          93,
+          34,
+          170,
+          53,
+          41
+        ],
+        [
+          29,
+          0,
+          33,
+          638,
+          107,
+          16,
+          22
+        ],
+        [
+          58,
+          0,
+          40,
+          39,
+          348,
+          14,
+          74
+        ],
+        [
+          22,
+          0,
+          40,
+          19,
+          16,
+          181,
+          8
+        ],
+        [
+          46,
+          0,
+          45,
+          51,
+          202,
+          11,
+          241
+        ]
+      ],
+      "by_class": {
+        "angry": {
+          "support": 452,
+          "recall": 0.44026548672566373,
+          "f1": 0.4349726775956284
+        },
+        "disgust": {
+          "support": 38,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fear": {
+          "support": 478,
+          "recall": 0.19456066945606695,
+          "f1": 0.24031007751937986
+        },
+        "happy": {
+          "support": 845,
+          "recall": 0.7550295857988165,
+          "f1": 0.7691380349608198
+        },
+        "sad": {
+          "support": 573,
+          "recall": 0.6073298429319371,
+          "f1": 0.44701348747591524
+        },
+        "surprise": {
+          "support": 286,
+          "recall": 0.6328671328671329,
+          "f1": 0.6350877192982456
+        },
+        "neutral": {
+          "support": 596,
+          "recall": 0.40436241610738255,
+          "f1": 0.47116324535679377
+        }
+      },
+      "successful_tasks_by_executor": {
+        "0": 24
+      },
+      "workers": 1,
+      "repeat": 2
+    },
+    {
+      "status": "PASS",
+      "application_id": "app-20261125013723-0002",
+      "master": "spark://127.0.0.1:17077",
+      "mode": "equal",
+      "best_epoch": 10,
+      "dataset_fingerprint": "36d717a9ea22cb8ad354d57a65387ce533f9a32c79d666f33533bf8b89202ba7",
+      "split": "test",
+      "label_order": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "sad",
+        "surprise",
+        "neutral"
+      ],
+      "predictions_hdfs": "hdfs://127.0.0.1:8020/fer2013/results/20261124T173546Z-39819/benchmark/workers-1-run-3",
+      "partitions": 8,
+      "batch_size": 64,
+      "prediction_fingerprint": "f1dd65cf3228186b61955fb63f6a9e9b591982a85bb7087dfcf98362a189dc49",
+      "read_predict_write_seconds": 14.091,
+      "images_per_second": 231.93,
+      "rows": 3268,
+      "accuracy": 0.5201958384332925,
+      "macro_f1": 0.42824074888668323,
+      "confusion_matrix": [
+        [
+          199,
+          0,
+          42,
+          33,
+          131,
+          7,
+          40
+        ],
+        [
+          22,
+          0,
+          3,
+          0,
+          10,
+          2,
+          1
+        ],
+        [
+          87,
+          0,
+          93,
+          34,
+          170,
+          53,
+          41
+        ],
+        [
+          29,
+          0,
+          33,
+          638,
+          107,
+          16,
+          22
+        ],
+        [
+          58,
+          0,
+          40,
+          39,
+          348,
+          14,
+          74
+        ],
+        [
+          22,
+          0,
+          40,
+          19,
+          16,
+          181,
+          8
+        ],
+        [
+          46,
+          0,
+          45,
+          51,
+          202,
+          11,
+          241
+        ]
+      ],
+      "by_class": {
+        "angry": {
+          "support": 452,
+          "recall": 0.44026548672566373,
+          "f1": 0.4349726775956284
+        },
+        "disgust": {
+          "support": 38,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fear": {
+          "support": 478,
+          "recall": 0.19456066945606695,
+          "f1": 0.24031007751937986
+        },
+        "happy": {
+          "support": 845,
+          "recall": 0.7550295857988165,
+          "f1": 0.7691380349608198
+        },
+        "sad": {
+          "support": 573,
+          "recall": 0.6073298429319371,
+          "f1": 0.44701348747591524
+        },
+        "surprise": {
+          "support": 286,
+          "recall": 0.6328671328671329,
+          "f1": 0.6350877192982456
+        },
+        "neutral": {
+          "support": 596,
+          "recall": 0.40436241610738255,
+          "f1": 0.47116324535679377
+        }
+      },
+      "successful_tasks_by_executor": {
+        "0": 24
+      },
+      "workers": 1,
+      "repeat": 3
+    },
+    {
+      "status": "PASS",
+      "application_id": "app-20261125013752-0000",
+      "master": "spark://127.0.0.1:17077",
+      "mode": "equal",
+      "best_epoch": 10,
+      "dataset_fingerprint": "36d717a9ea22cb8ad354d57a65387ce533f9a32c79d666f33533bf8b89202ba7",
+      "split": "test",
+      "label_order": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "sad",
+        "surprise",
+        "neutral"
+      ],
+      "predictions_hdfs": "hdfs://127.0.0.1:8020/fer2013/results/20261124T173546Z-39819/benchmark/workers-2-run-1",
+      "partitions": 8,
+      "batch_size": 64,
+      "prediction_fingerprint": "f1dd65cf3228186b61955fb63f6a9e9b591982a85bb7087dfcf98362a189dc49",
+      "read_predict_write_seconds": 13.251,
+      "images_per_second": 246.62,
+      "rows": 3268,
+      "accuracy": 0.5201958384332925,
+      "macro_f1": 0.42824074888668323,
+      "confusion_matrix": [
+        [
+          199,
+          0,
+          42,
+          33,
+          131,
+          7,
+          40
+        ],
+        [
+          22,
+          0,
+          3,
+          0,
+          10,
+          2,
+          1
+        ],
+        [
+          87,
+          0,
+          93,
+          34,
+          170,
+          53,
+          41
+        ],
+        [
+          29,
+          0,
+          33,
+          638,
+          107,
+          16,
+          22
+        ],
+        [
+          58,
+          0,
+          40,
+          39,
+          348,
+          14,
+          74
+        ],
+        [
+          22,
+          0,
+          40,
+          19,
+          16,
+          181,
+          8
+        ],
+        [
+          46,
+          0,
+          45,
+          51,
+          202,
+          11,
+          241
+        ]
+      ],
+      "by_class": {
+        "angry": {
+          "support": 452,
+          "recall": 0.44026548672566373,
+          "f1": 0.4349726775956284
+        },
+        "disgust": {
+          "support": 38,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fear": {
+          "support": 478,
+          "recall": 0.19456066945606695,
+          "f1": 0.24031007751937986
+        },
+        "happy": {
+          "support": 845,
+          "recall": 0.7550295857988165,
+          "f1": 0.7691380349608198
+        },
+        "sad": {
+          "support": 573,
+          "recall": 0.6073298429319371,
+          "f1": 0.44701348747591524
+        },
+        "surprise": {
+          "support": 286,
+          "recall": 0.6328671328671329,
+          "f1": 0.6350877192982456
+        },
+        "neutral": {
+          "support": 596,
+          "recall": 0.40436241610738255,
+          "f1": 0.47116324535679377
+        }
+      },
+      "successful_tasks_by_executor": {
+        "0": 12,
+        "1": 12
+      },
+      "workers": 2,
+      "repeat": 1
+    },
+    {
+      "status": "PASS",
+      "application_id": "app-20261125013814-0001",
+      "master": "spark://127.0.0.1:17077",
+      "mode": "equal",
+      "best_epoch": 10,
+      "dataset_fingerprint": "36d717a9ea22cb8ad354d57a65387ce533f9a32c79d666f33533bf8b89202ba7",
+      "split": "test",
+      "label_order": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "sad",
+        "surprise",
+        "neutral"
+      ],
+      "predictions_hdfs": "hdfs://127.0.0.1:8020/fer2013/results/20261124T173546Z-39819/benchmark/workers-2-run-2",
+      "partitions": 8,
+      "batch_size": 64,
+      "prediction_fingerprint": "f1dd65cf3228186b61955fb63f6a9e9b591982a85bb7087dfcf98362a189dc49",
+      "read_predict_write_seconds": 12.945,
+      "images_per_second": 252.45,
+      "rows": 3268,
+      "accuracy": 0.5201958384332925,
+      "macro_f1": 0.42824074888668323,
+      "confusion_matrix": [
+        [
+          199,
+          0,
+          42,
+          33,
+          131,
+          7,
+          40
+        ],
+        [
+          22,
+          0,
+          3,
+          0,
+          10,
+          2,
+          1
+        ],
+        [
+          87,
+          0,
+          93,
+          34,
+          170,
+          53,
+          41
+        ],
+        [
+          29,
+          0,
+          33,
+          638,
+          107,
+          16,
+          22
+        ],
+        [
+          58,
+          0,
+          40,
+          39,
+          348,
+          14,
+          74
+        ],
+        [
+          22,
+          0,
+          40,
+          19,
+          16,
+          181,
+          8
+        ],
+        [
+          46,
+          0,
+          45,
+          51,
+          202,
+          11,
+          241
+        ]
+      ],
+      "by_class": {
+        "angry": {
+          "support": 452,
+          "recall": 0.44026548672566373,
+          "f1": 0.4349726775956284
+        },
+        "disgust": {
+          "support": 38,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fear": {
+          "support": 478,
+          "recall": 0.19456066945606695,
+          "f1": 0.24031007751937986
+        },
+        "happy": {
+          "support": 845,
+          "recall": 0.7550295857988165,
+          "f1": 0.7691380349608198
+        },
+        "sad": {
+          "support": 573,
+          "recall": 0.6073298429319371,
+          "f1": 0.44701348747591524
+        },
+        "surprise": {
+          "support": 286,
+          "recall": 0.6328671328671329,
+          "f1": 0.6350877192982456
+        },
+        "neutral": {
+          "support": 596,
+          "recall": 0.40436241610738255,
+          "f1": 0.47116324535679377
+        }
+      },
+      "successful_tasks_by_executor": {
+        "1": 12,
+        "0": 12
+      },
+      "workers": 2,
+      "repeat": 2
+    },
+    {
+      "status": "PASS",
+      "application_id": "app-20261125013835-0002",
+      "master": "spark://127.0.0.1:17077",
+      "mode": "equal",
+      "best_epoch": 10,
+      "dataset_fingerprint": "36d717a9ea22cb8ad354d57a65387ce533f9a32c79d666f33533bf8b89202ba7",
+      "split": "test",
+      "label_order": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "sad",
+        "surprise",
+        "neutral"
+      ],
+      "predictions_hdfs": "hdfs://127.0.0.1:8020/fer2013/results/20261124T173546Z-39819/benchmark/workers-2-run-3",
+      "partitions": 8,
+      "batch_size": 64,
+      "prediction_fingerprint": "f1dd65cf3228186b61955fb63f6a9e9b591982a85bb7087dfcf98362a189dc49",
+      "read_predict_write_seconds": 12.544,
+      "images_per_second": 260.52,
+      "rows": 3268,
+      "accuracy": 0.5201958384332925,
+      "macro_f1": 0.42824074888668323,
+      "confusion_matrix": [
+        [
+          199,
+          0,
+          42,
+          33,
+          131,
+          7,
+          40
+        ],
+        [
+          22,
+          0,
+          3,
+          0,
+          10,
+          2,
+          1
+        ],
+        [
+          87,
+          0,
+          93,
+          34,
+          170,
+          53,
+          41
+        ],
+        [
+          29,
+          0,
+          33,
+          638,
+          107,
+          16,
+          22
+        ],
+        [
+          58,
+          0,
+          40,
+          39,
+          348,
+          14,
+          74
+        ],
+        [
+          22,
+          0,
+          40,
+          19,
+          16,
+          181,
+          8
+        ],
+        [
+          46,
+          0,
+          45,
+          51,
+          202,
+          11,
+          241
+        ]
+      ],
+      "by_class": {
+        "angry": {
+          "support": 452,
+          "recall": 0.44026548672566373,
+          "f1": 0.4349726775956284
+        },
+        "disgust": {
+          "support": 38,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fear": {
+          "support": 478,
+          "recall": 0.19456066945606695,
+          "f1": 0.24031007751937986
+        },
+        "happy": {
+          "support": 845,
+          "recall": 0.7550295857988165,
+          "f1": 0.7691380349608198
+        },
+        "sad": {
+          "support": 573,
+          "recall": 0.6073298429319371,
+          "f1": 0.44701348747591524
+        },
+        "surprise": {
+          "support": 286,
+          "recall": 0.6328671328671329,
+          "f1": 0.6350877192982456
+        },
+        "neutral": {
+          "support": 596,
+          "recall": 0.40436241610738255,
+          "f1": 0.47116324535679377
+        }
+      },
+      "successful_tasks_by_executor": {
+        "0": 12,
+        "1": 12
+      },
+      "workers": 2,
+      "repeat": 3
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "verified_test_rows_per_model": 3268,
+  "prediction_fingerprints": {
+    "equal": "f1dd65cf3228186b61955fb63f6a9e9b591982a85bb7087dfcf98362a189dc49",
+    "weighted": "af2f4e01af6e81efd045f370edec93ebfc10233787f1933c3027cdab773d79cc"
+  },
+  "verified_benchmark_runs": 6,
+  "web_demo": {
+    "browser": "PASS",
+    "upload": "PASS",
+    "seven_scores": "PASS",
+    "invalid_image_http": 400,
+    "max_difference_from_spark": 5.960464477539063e-08,
+    "offline_matrix_filters_and_mobile": "PASS"
+  },
+  "inference_stage_tasks_by_executor": {
+    "workers-1-run-1": {
+      "stage_id": 3,
+      "tasks": {
+        "0": 8
+      }
+    },
+    "workers-1-run-2": {
+      "stage_id": 3,
+      "tasks": {
+        "0": 8
+      }
+    },
+    "workers-1-run-3": {
+      "stage_id": 3,
+      "tasks": {
+        "0": 8
+      }
+    },
+    "workers-2-run-1": {
+      "stage_id": 3,
+      "tasks": {
+        "0": 4,
+        "1": 4
+      }
+    },
+    "workers-2-run-2": {
+      "stage_id": 3,
+      "tasks": {
+        "0": 4,
+        "1": 4
+      }
+    },
+    "workers-2-run-3": {
+      "stage_id": 3,
+      "tasks": {
+        "0": 4,
+        "1": 4
+      }
+    }
+  },
+  "relocation": {
+    "status": "PASS",
+    "topology": "alternate project path, new runtimes and nondefault localhost ports",
+    "hdfs_rpc_port": 32020,
+    "spark_master_rpc_port": 32777,
+    "test_model_apps": {
+      "equal": "app-20261125014447-0000",
+      "weighted": "app-20261125014509-0001"
+    },
+    "prediction_fingerprints_match": true,
+    "demo_rebuilt": true,
+    "mapreduce_job": "job_1795542223599_0001",
+    "wordcount": {
+      "happy": 2,
+      "sad": 1
+    }
+  },
+  "status": "PASS",
+  "verified_at": "2026-11-25T01:47:19+08:00",
+  "model_weights_sha256": {
+    "equal": "03e63e59af2cb75e36fc9b921ab1b4dde9aef153e472c32603ef80d91b7a2f38",
+    "weighted": "5eaadf5f8098160b2ffcd5ff83a8a5b50b0cadba085feaa17cd5d874ebd21aaf"
+  },
+  "spark_hdfs_full_rows": 33994,
+  "platform_evidence": "deploy/evidence/平台验收记录.txt"
+}

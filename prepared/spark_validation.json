@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "application_id": "app-20261124214431-0001",
+  "master": "spark://127.0.0.1:7077",
+  "hdfs_path": "hdfs://127.0.0.1:8020/fer2013/dataset/smoke-8db938219c0e05fc/images",
+  "rows": 420,
+  "counts_by_split_and_label": {
+    "train": {
+      "angry": 20,
+      "disgust": 20,
+      "fear": 20,
+      "happy": 20,
+      "sad": 20,
+      "surprise": 20,
+      "neutral": 20
+    },
+    "validation": {
+      "angry": 20,
+      "disgust": 20,
+      "fear": 20,
+      "happy": 20,
+      "sad": 20,
+      "surprise": 20,
+      "neutral": 20
+    },
+    "test": {
+      "angry": 20,
+      "disgust": 20,
+      "fear": 20,
+      "happy": 20,
+      "sad": 20,
+      "surprise": 20,
+      "neutral": 20
+    }
+  },
+  "sample_fingerprint": "8db938219c0e05fc60b3656d478da8e79949a5e61a7a8afbf1d24531f665d343",
+  "validation_partitions": 2,
+  "checked_at": "2026-11-24T21:45:20+08:00",
+  "successful_tasks_by_executor": {
+    "0": 6
+  }
+}

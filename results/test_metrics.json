@@ -1,0 +1,495 @@
+{
+  "selection": {
+    "selected_mode": "equal",
+    "criterion": "validation_macro_f1",
+    "models": {
+      "equal": {
+        "epoch": 10,
+        "metrics": {
+          "rows": 3292,
+          "accuracy": 0.5054678007290401,
+          "macro_f1": 0.4136860693111687,
+          "confusion_matrix": [
+            [
+              195,
+              0,
+              28,
+              28,
+              140,
+              10,
+              34
+            ],
+            [
+              20,
+              0,
+              4,
+              1,
+              14,
+              0,
+              2
+            ],
+            [
+              65,
+              0,
+              66,
+              27,
+              184,
+              55,
+              47
+            ],
+            [
+              43,
+              0,
+              31,
+              607,
+              100,
+              31,
+              53
+            ],
+            [
+              76,
+              0,
+              43,
+              45,
+              368,
+              11,
+              82
+            ],
+            [
+              17,
+              0,
+              38,
+              15,
+              20,
+              199,
+              7
+            ],
+            [
+              59,
+              0,
+              33,
+              48,
+              205,
+              12,
+              229
+            ]
+          ],
+          "by_class": {
+            "angry": {
+              "support": 435,
+              "recall": 0.4482758620689655,
+              "f1": 0.42857142857142855
+            },
+            "disgust": {
+              "support": 41,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "fear": {
+              "support": 444,
+              "recall": 0.14864864864864866,
+              "f1": 0.19213973799126638
+            },
+            "happy": {
+              "support": 865,
+              "recall": 0.7017341040462428,
+              "f1": 0.7420537897310513
+            },
+            "sad": {
+              "support": 625,
+              "recall": 0.5888,
+              "f1": 0.4444444444444444
+            },
+            "surprise": {
+              "support": 296,
+              "recall": 0.6722972972972973,
+              "f1": 0.6482084690553745
+            },
+            "neutral": {
+              "support": 586,
+              "recall": 0.39078498293515357,
+              "f1": 0.4403846153846154
+            }
+          }
+        }
+      },
+      "weighted": {
+        "epoch": 1,
+        "metrics": {
+          "rows": 3292,
+          "accuracy": 0.26275820170109354,
+          "macro_f1": 0.05945221485274408,
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              435,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              41,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              444,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              865,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              625,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              296,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              586,
+              0,
+              0,
+              0
+            ]
+          ],
+          "by_class": {
+            "angry": {
+              "support": 435,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "disgust": {
+              "support": 41,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "fear": {
+              "support": 444,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "happy": {
+              "support": 865,
+              "recall": 1.0,
+              "f1": 0.41616550396920854
+            },
+            "sad": {
+              "support": 625,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "surprise": {
+              "support": 296,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "neutral": {
+              "support": 586,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "test_models": {
+    "equal": {
+      "status": "PASS",
+      "application_id": "app-20261125013550-0006",
+      "master": "spark://127.0.0.1:7077",
+      "mode": "equal",
+      "best_epoch": 10,
+      "dataset_fingerprint": "36d717a9ea22cb8ad354d57a65387ce533f9a32c79d666f33533bf8b89202ba7",
+      "split": "test",
+      "label_order": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "sad",
+        "surprise",
+        "neutral"
+      ],
+      "predictions_hdfs": "hdfs://127.0.0.1:8020/fer2013/results/20261124T173546Z-39819/equal",
+      "partitions": 8,
+      "batch_size": 64,
+      "read_predict_write_seconds": 13.159,
+      "images_per_second": 248.36,
+      "rows": 3268,
+      "accuracy": 0.5201958384332925,
+      "macro_f1": 0.42824074888668323,
+      "confusion_matrix": [
+        [
+          199,
+          0,
+          42,
+          33,
+          131,
+          7,
+          40
+        ],
+        [
+          22,
+          0,
+          3,
+          0,
+          10,
+          2,
+          1
+        ],
+        [
+          87,
+          0,
+          93,
+          34,
+          170,
+          53,
+          41
+        ],
+        [
+          29,
+          0,
+          33,
+          638,
+          107,
+          16,
+          22
+        ],
+        [
+          58,
+          0,
+          40,
+          39,
+          348,
+          14,
+          74
+        ],
+        [
+          22,
+          0,
+          40,
+          19,
+          16,
+          181,
+          8
+        ],
+        [
+          46,
+          0,
+          45,
+          51,
+          202,
+          11,
+          241
+        ]
+      ],
+      "by_class": {
+        "angry": {
+          "support": 452,
+          "recall": 0.44026548672566373,
+          "f1": 0.4349726775956284
+        },
+        "disgust": {
+          "support": 38,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fear": {
+          "support": 478,
+          "recall": 0.19456066945606695,
+          "f1": 0.24031007751937986
+        },
+        "happy": {
+          "support": 845,
+          "recall": 0.7550295857988165,
+          "f1": 0.7691380349608198
+        },
+        "sad": {
+          "support": 573,
+          "recall": 0.6073298429319371,
+          "f1": 0.44701348747591524
+        },
+        "surprise": {
+          "support": 286,
+          "recall": 0.6328671328671329,
+          "f1": 0.6350877192982456
+        },
+        "neutral": {
+          "support": 596,
+          "recall": 0.40436241610738255,
+          "f1": 0.47116324535679377
+        }
+      },
+      "successful_tasks_by_executor": {
+        "1": 11,
+        "0": 8
+      }
+    },
+    "weighted": {
+      "status": "PASS",
+      "application_id": "app-20261125013612-0007",
+      "master": "spark://127.0.0.1:7077",
+      "mode": "weighted",
+      "best_epoch": 1,
+      "dataset_fingerprint": "36d717a9ea22cb8ad354d57a65387ce533f9a32c79d666f33533bf8b89202ba7",
+      "split": "test",
+      "label_order": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "sad",
+        "surprise",
+        "neutral"
+      ],
+      "predictions_hdfs": "hdfs://127.0.0.1:8020/fer2013/results/20261124T173546Z-39819/weighted",
+      "partitions": 8,
+      "batch_size": 64,
+      "prediction_fingerprint": "af2f4e01af6e81efd045f370edec93ebfc10233787f1933c3027cdab773d79cc",
+      "read_predict_write_seconds": 12.844,
+      "images_per_second": 254.43,
+      "rows": 3268,
+      "accuracy": 0.25856793145654833,
+      "macro_f1": 0.05869889896148102,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          452,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          38,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          478,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          845,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          573,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          286,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          596,
+          0,
+          0,
+          0
+        ]
+      ],
+      "by_class": {
+        "angry": {
+          "support": 452,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "disgust": {
+          "support": 38,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "fear": {
+          "support": 478,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "happy": {
+          "support": 845,
+          "recall": 1.0,
+          "f1": 0.41089229273036715
+        },
+        "sad": {
+          "support": 573,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "surprise": {
+          "support": 286,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "neutral": {
+          "support": 596,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "successful_tasks_by_executor": {
+        "0": 12,
+        "1": 12
+      }
+    }
+  }
+}

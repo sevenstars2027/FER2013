@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "application_id": "app-20261124215852-0002",
+  "master": "spark://127.0.0.1:7077",
+  "hdfs_path": "hdfs://127.0.0.1:8020/fer2013/dataset/full-36d717a9ea22cb8a/images",
+  "rows": 33994,
+  "counts_by_split_and_label": {
+    "train": {
+      "angry": 3833,
+      "disgust": 379,
+      "fear": 3885,
+      "happy": 7085,
+      "sad": 4716,
+      "surprise": 2669,
+      "neutral": 4867
+    },
+    "validation": {
+      "angry": 435,
+      "disgust": 41,
+      "fear": 444,
+      "happy": 865,
+      "sad": 625,
+      "surprise": 296,
+      "neutral": 586
+    },
+    "test": {
+      "angry": 452,
+      "disgust": 38,
+      "fear": 478,
+      "happy": 845,
+      "sad": 573,
+      "surprise": 286,
+      "neutral": 596
+    }
+  },
+  "full_fingerprint": "36d717a9ea22cb8ad354d57a65387ce533f9a32c79d666f33533bf8b89202ba7",
+  "validation_partitions": 6
+}

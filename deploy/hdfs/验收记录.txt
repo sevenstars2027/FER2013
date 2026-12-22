@@ -1,0 +1,19 @@
+FER2013 项目 HDFS 验收记录
+检查时间：2026-11-24T21:19:52+08:00
+Hadoop：Hadoop 3.5.0
+
+本机实例
+NameNode RPC：hdfs://127.0.0.1:8020
+NameNode Web UI：http://127.0.0.1:9870/
+JMX：1 个在线 DataNode，0 个离线 DataNode
+HDFS 测试文件：/fer2013/_checks/smoke-20261124T131813Z-13118.txt
+读回校验：24 字节，SHA-256 747d8ad3ffa53cf3af985ce554e6b0c9a6373935d3822a0253c02e0d1e184983
+HDFS fsck：HEALTHY。一个已验证数据块，一个副本，零丢失或损坏的数据块。
+重复启动检查：NameNode 与 DataNode 的 PID 保持一致。
+
+迁移演练
+干净停止源实例，复制 NameNode 元数据与 DataNode 数据块。
+在本机另一个目录重新安装同一版本并启动，使用 RPC 18020 与 DataNode 19866。
+迁移实例读回原文件，逐字节一致，fsck 为 HEALTHY。
+停止迁移实例并重启原实例，原文件仍可读且逐字节一致。
+结束时原实例在线。

@@ -1,0 +1,249 @@
+#!/usr/bin/env bash
+# Hadoop 3.5.0（HDFS 与 YARN MapReduce）项目级隔离部署与启停管理脚本
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+runtime=$(realpath -m -- "${FER_HDFS_RUNTIME:-$root/.runtime}")
+version=3.5.0
+
+fail() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+usage() {
+    cat <<'EOF'
+Usage:
+  hdfsctl install [official archive]
+  hdfsctl start | stop | status | smoke
+  hdfsctl yarn-start | yarn-stop | yarn-status | wordcount
+  hdfsctl dfs <HDFS arguments>
+  hdfsctl exec <command> [arguments]
+
+See the project README for runtime, port and migration settings.
+EOF
+}
+
+operation=${1:-help}
+if (( $# )); then
+    shift
+fi
+if [[ $operation == help || $operation == --help ]]; then
+    usage
+    exit 0
+fi
+
+[[ $(uname -s) == Linux ]] || fail 'Use a Linux machine with Java 17.'
+case "$(uname -m)" in
+    x86_64)
+        package="hadoop-$version"
+        checksum=04ab94496cc00c8b7a28d03f6308eff8d2a4e7f37a9da5e8e086e4d6fc990e7a94d661908f6a6136039536efb362614b8aecdef185b5fb8ed588f0b152c7aa16
+        ;;
+    aarch64 | arm64)
+        package="hadoop-$version-aarch64"
+        checksum=feaa20fea4709050ee993aae23b05720383a0d65aeda97c68d042e52564e8e77a83196a5a6973abdc690a1e600a73308ade56ccf9baeec231d1cf0810703430f
+        ;;
+    *) fail 'Use a supported Linux architecture: x86_64 or ARM64.' ;;
+esac
+
+export HADOOP_HOME="$runtime/software/$package"
+if [[ $operation == install ]]; then
+    mkdir -p -- "$runtime/software"
+    exec 9>"$runtime/control.lock"
+    flock -x 9
+    if [[ -x $HADOOP_HOME/bin/hdfs ]]; then
+        printf 'Hadoop %s is installed.\n' "$version"
+        exit 0
+    fi
+
+    stage=$(mktemp -d "$runtime/software/.install.XXXXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    archive=${1:-$stage/$package.tar.gz}
+    if (( $# == 0 )); then
+        release="hadoop/common/hadoop-$version/$package.tar.gz"
+        if ! curl --fail --location --silent --show-error --retry 2 \
+            --connect-timeout 15 --max-time 900 --output "$archive" \
+            "${FER_HDFS_DOWNLOAD_BASE:-https://downloads.apache.org}/$release"; then
+            curl --fail --location --silent --show-error --retry 2 \
+                --connect-timeout 15 --max-time 900 --output "$archive" \
+                "https://archive.apache.org/dist/$release"
+        fi
+    fi
+    actual_checksum=$(sha512sum < "$archive")
+    [[ ${actual_checksum%% *} == "$checksum" ]] || fail 'Hadoop archive SHA-512 mismatch.'
+    mkdir -- "$stage/distribution"
+    tar -xzf "$archive" -C "$stage/distribution" --strip-components=1
+    [[ -x $stage/distribution/bin/hdfs ]] || fail 'Archive did not contain the HDFS executable.'
+    mv -T -- "$stage/distribution" "$HADOOP_HOME"
+    printf 'Installed Apache Hadoop %s, verified by SHA-512.\n' "$version"
+    exit 0
+fi
+
+[[ -x $HADOOP_HOME/bin/hdfs ]] || fail 'Run hdfsctl install first.'
+if [[ -z ${JAVA_HOME:-} ]]; then
+    java=$(command -v java) || fail 'Install Java 17 or set JAVA_HOME.'
+    JAVA_HOME=$(dirname -- "$(dirname -- "$(realpath -- "$java")")")
+fi
+java_version=$("$JAVA_HOME/bin/java" -version 2>&1) || fail 'JAVA_HOME must point to Java 17.'
+[[ $java_version =~ version\ \"17([.]|\") ]] || fail 'Hadoop 3.5.0 server requires Java 17.'
+
+export JAVA_HOME
+export HADOOP_COMMON_HOME="$HADOOP_HOME"
+export HADOOP_HDFS_HOME="$HADOOP_HOME"
+export HADOOP_MAPRED_HOME="$HADOOP_HOME"
+export HADOOP_YARN_HOME="$HADOOP_HOME"
+export HADOOP_CONF_DIR="$runtime/conf"
+export HADOOP_LOG_DIR="$runtime/log"
+export HADOOP_PID_DIR="$runtime/pid"
+export HADOOP_IDENT_STRING=fer2013-hdfs
+export HDFS_NAMENODE_OPTS="-Xmx512m"
+export HDFS_DATANODE_OPTS="-Xmx512m"
+export FER_HDFS_STORAGE="$runtime/storage"
+export FER_YARN_RUNTIME="$runtime/yarn"
+export YARN_RESOURCEMANAGER_OPTS="-Xmx512m"
+export YARN_NODEMANAGER_OPTS="-Xmx512m"
+export PATH="$HADOOP_HOME/bin:$PATH"
+
+hdfs="$HADOOP_HOME/bin/hdfs"
+yarn="$HADOOP_HOME/bin/yarn"
+
+# 检测指定 Hadoop 守护进程 PID 文件及命令行特征是否与当前隔离目录匹配
+node_status() {
+    local node=$1 pidfile pid arguments
+    pidfile="$HADOOP_PID_DIR/hadoop-$HADOOP_IDENT_STRING-$node.pid"
+    [[ -f $pidfile ]] || return 1
+    read -r pid < "$pidfile" || return 1
+    [[ $pid =~ ^[1-9][0-9]*$ ]] || return 1
+    arguments=$(ps -o args= -p "$pid") || return 1
+    [[ $arguments == *"-Dproc_$node "* && $arguments == *"-Dhadoop.log.dir=$HADOOP_LOG_DIR "* ]]
+}
+
+# 初始化并启动 HDFS NameNode/DataNode，等待至少一个活动 DataNode 注册完成
+start_hdfs() {
+    mkdir -p -- "$HADOOP_CONF_DIR" "$HADOOP_LOG_DIR" "$HADOOP_PID_DIR" \
+        "$FER_HDFS_STORAGE/namenode" "$FER_HDFS_STORAGE/datanode"
+    cp -a -- "$HADOOP_HOME/etc/hadoop/." "$HADOOP_CONF_DIR/"
+    cp -- "$root/conf/"*.xml "$HADOOP_CONF_DIR/"
+
+    if [[ ! -f $FER_HDFS_STORAGE/namenode/current/VERSION ]]; then
+        if [[ -n $(find "$FER_HDFS_STORAGE" -mindepth 2 -print -quit) ]]; then
+            fail "HDFS storage is non-empty and NameNode metadata is missing: $FER_HDFS_STORAGE"
+        fi
+        if ! "$hdfs" namenode -format -nonInteractive >"$HADOOP_LOG_DIR/namenode-format.log" 2>&1; then
+            tail -n 20 -- "$HADOOP_LOG_DIR/namenode-format.log" >&2
+            fail "NameNode format failed. See $HADOOP_LOG_DIR/namenode-format.log."
+        fi
+    fi
+    for node in namenode datanode; do
+        if ! node_status "$node"; then
+            setsid --wait "$hdfs" --daemon start "$node" 9>&-
+        fi
+    done
+
+    for ((attempt=0; attempt<20; attempt++)); do
+        if report=$(timeout 5s "$hdfs" dfsadmin -report -live 2>/dev/null) &&
+            grep -Eq '^Live datanodes \([1-9][0-9]*\):' <<< "$report" &&
+            node_status namenode && node_status datanode; then
+            timeout 60s "$hdfs" dfsadmin -safemode wait
+            printf 'HDFS: hdfs://127.0.0.1:%s\n' "${FER_HDFS_RPC_PORT:-8020}"
+            printf 'NameNode UI: http://127.0.0.1:%s/\n' "${FER_HDFS_NN_HTTP_PORT:-9870}"
+            return
+        fi
+        sleep 1
+    done
+    fail "HDFS did not register a live DataNode. See $HADOOP_LOG_DIR."
+}
+
+# 在 HDFS 已运行的前提下启动 YARN ResourceManager 与 NodeManager
+start_yarn() {
+    node_status namenode && node_status datanode || fail 'Start HDFS before YARN.'
+    mkdir -p -- "$FER_YARN_RUNTIME"
+    cp -- "$root/conf/"{yarn-site,mapred-site}.xml "$HADOOP_CONF_DIR/"
+    for node in resourcemanager nodemanager; do
+        if ! node_status "$node"; then
+            setsid --wait "$yarn" --daemon start "$node" 9>&-
+        fi
+    done
+    for ((attempt=0; attempt<20; attempt++)); do
+        if report=$(timeout 5s "$yarn" node -list -states RUNNING 2>/dev/null) &&
+            grep -Eq '^Total Nodes:[[:space:]]*[1-9]' <<< "$report" &&
+            node_status resourcemanager && node_status nodemanager; then
+            printf 'ResourceManager UI: http://127.0.0.1:%s/\n' "${FER_YARN_HTTP_PORT:-8088}"
+            return
+        fi
+        sleep 1
+    done
+    fail "YARN did not register a running NodeManager. See $HADOOP_LOG_DIR."
+}
+
+case "$operation" in
+    start | stop | yarn-start | yarn-stop)
+        exec 9>"$runtime/control.lock"
+        flock -x 9
+        case "$operation" in
+            start) start_hdfs ;;
+            yarn-start) start_yarn ;;
+            stop)
+                for node in datanode namenode; do
+                    if node_status "$node"; then
+                        "$hdfs" --daemon stop "$node"
+                    fi
+                done
+                ;;
+            yarn-stop)
+                for node in nodemanager resourcemanager; do
+                    if node_status "$node"; then
+                        HADOOP_STOP_TIMEOUT=15 "$yarn" --daemon stop "$node"
+                    fi
+                done
+                ;;
+        esac
+        ;;
+    status)
+        node_status namenode && node_status datanode ||
+            fail "NameNode or DataNode is stopped. See $HADOOP_LOG_DIR."
+        "$hdfs" dfsadmin -report -live
+        ;;
+    smoke)
+        probe=$(mktemp -d)
+        trap 'rm -rf -- "$probe"' EXIT
+        remote="/fer2013/_checks/smoke-$(date -u +%Y%m%dT%H%M%SZ)-$$.txt"
+        printf 'FER2013 HDFS validation\n' > "$probe/source.txt"
+        "$hdfs" dfs -mkdir -p /fer2013/_checks
+        "$hdfs" dfs -put "$probe/source.txt" "$remote"
+        "$hdfs" dfs -get "$remote" "$probe/returned.txt"
+        cmp -- "$probe/source.txt" "$probe/returned.txt"
+        "$hdfs" fsck "$remote" -files -blocks -locations
+        printf 'HDFS read/write verified: %s\n' "$remote"
+        ;;
+    yarn-status)
+        node_status resourcemanager && node_status nodemanager ||
+            fail "ResourceManager or NodeManager is stopped. See $HADOOP_LOG_DIR."
+        "$yarn" node -list -states RUNNING
+        ;;
+    wordcount)
+        node_status resourcemanager && node_status nodemanager ||
+            fail 'Start YARN with hdfsctl yarn-start.'
+        probe=$(mktemp -d)
+        trap 'rm -rf -- "$probe"' EXIT
+        remote="/fer2013/_checks/wordcount-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+        printf 'happy sad\n' > "$probe/part-a.txt"
+        printf 'happy\n' > "$probe/part-b.txt"
+        "$hdfs" dfs -mkdir -p "$remote/input"
+        "$hdfs" dfs -put "$probe/part-a.txt" "$probe/part-b.txt" "$remote/input/"
+        "$HADOOP_HOME/bin/hadoop" jar \
+            "$HADOOP_MAPRED_HOME/share/hadoop/mapreduce/hadoop-mapreduce-examples-$version.jar" \
+            wordcount "$remote/input" "$remote/output"
+        "$hdfs" dfs -cat "$remote/output/part-r-*" > "$probe/result.txt"
+        printf 'happy\t2\nsad\t1\n' > "$probe/expected.txt"
+        cmp -- "$probe/expected.txt" "$probe/result.txt"
+        cat "$probe/result.txt"
+        printf 'YARN WordCount verified: %s/output\n' "$remote"
+        ;;
+    dfs) exec "$hdfs" dfs "$@" ;;
+    exec)
+        (( $# )) || fail 'Usage: hdfsctl exec <command> [arguments]'
+        exec "$@"
+        ;;
+    *) usage >&2; exit 2 ;;
+esac

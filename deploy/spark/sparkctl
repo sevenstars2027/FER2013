@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+# Spark Standalone 3.5.10 项目级隔离部署、启停管理与作业提交脚本
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+runtime=$(realpath -m -- "${FER_SPARK_RUNTIME:-$root/.runtime}")
+version=3.5.10
+package="spark-$version-bin-hadoop3"
+checksum=45b47b81e28e78ec9604f42615e9dd751f5bfad83cce7e5400d11409bd5425a86748e996496981284312c5f75697606c85c75bca7c7aa09a692b6d4594353e88
+hdfsctl="$root/../hdfs/hdfsctl"
+
+fail() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+export SPARK_HOME=$(realpath -m -- "${FER_SPARK_HOME:-$runtime/software/$package}")
+operation=${1:-help}
+if (( $# )); then
+    shift
+fi
+
+case "$operation" in
+    help | --help)
+        cat <<'EOF'
+Usage:
+  sparkctl install [official archive]
+  sparkctl start | stop | status | smoke
+  sparkctl home
+  sparkctl submit [Spark submit arguments]
+
+Start the project HDFS instance before starting Spark.
+EOF
+        exit 0
+        ;;
+    install)
+        mkdir -p -- "$runtime/software"
+        exec 9>"$runtime/control.lock"
+        flock -x 9
+        if [[ -x $SPARK_HOME/bin/spark-submit ]]; then
+            printf 'Spark %s is installed.\n' "$version"
+            exit 0
+        fi
+        stage=$(mktemp -d "$runtime/software/.install.XXXXXXXX")
+        trap 'rm -rf -- "$stage"' EXIT
+        archive=${1:-$stage/$package.tgz}
+        if (( $# == 0 )); then
+            release="spark/spark-$version/$package.tgz"
+            if ! curl --fail --location --silent --show-error --retry 2 \
+                --connect-timeout 15 --max-time 900 --output "$archive" \
+                "${FER_SPARK_DOWNLOAD_BASE:-https://downloads.apache.org}/$release"; then
+                curl --fail --location --silent --show-error --retry 2 \
+                    --connect-timeout 15 --max-time 900 --output "$archive" \
+                    "https://archive.apache.org/dist/$release"
+            fi
+        fi
+        actual_checksum=$(sha512sum < "$archive")
+        [[ ${actual_checksum%% *} == "$checksum" ]] || fail 'Spark archive SHA-512 mismatch.'
+        mkdir -- "$stage/distribution"
+        tar -xzf "$archive" -C "$stage/distribution" --strip-components=1
+        [[ -x $stage/distribution/bin/spark-submit ]] || fail 'Archive did not contain spark-submit.'
+        mv -T -- "$stage/distribution" "$SPARK_HOME"
+        printf 'Installed Apache Spark %s, verified by SHA-512.\n' "$version"
+        exit 0
+        ;;
+esac
+
+[[ -x $SPARK_HOME/bin/spark-submit ]] || fail 'Run sparkctl install first.'
+if [[ $operation == home ]]; then
+    printf '%s\n' "$SPARK_HOME"
+    exit 0
+fi
+export SPARK_LOCAL_IP=127.0.0.1
+export SPARK_PUBLIC_DNS=127.0.0.1
+export SPARK_DAEMON_MEMORY=512m
+export SPARK_MASTER_OPTS="-Dspark.master.rest.enabled=false"
+export SPARK_LOCAL_DIRS="$runtime/local"
+export PYSPARK_PYTHON="${FER_SPARK_PYTHON:-python3}"
+master_port=${FER_SPARK_MASTER_PORT:-7077}
+master_ui=${FER_SPARK_MASTER_UI_PORT:-8080}
+worker_ui=${FER_SPARK_WORKER_UI_PORT:-8081}
+worker_count=${FER_SPARK_WORKERS:-1}
+worker_cores=${FER_SPARK_WORKER_CORES:-2}
+worker_memory=${FER_SPARK_WORKER_MEMORY:-2g}
+for number in "$worker_ui" "$worker_count" "$worker_cores"; do
+    [[ $number =~ ^[1-9][0-9]*$ ]] || fail 'Spark worker count, cores and UI port must be positive integers.'
+done
+master="spark://127.0.0.1:$master_port"
+master_class=org.apache.spark.deploy.master.Master
+worker_class=org.apache.spark.deploy.worker.Worker
+
+# 检测指定 Spark 守护进程（Master/Worker）是否仍在运行
+node_status() {
+    local role=$1 class=$2 pidfile pid arguments
+    pidfile="$runtime/$role.pid"
+    [[ -f $pidfile ]] || return 1
+    read -r pid < "$pidfile" || return 1
+    [[ $pid =~ ^[1-9][0-9]*$ ]] || return 1
+    arguments=$(ps -o args= -p "$pid") || return 1
+    [[ $arguments == *" $class "* && $arguments == *"$SPARK_HOME/jars/"* ]]
+}
+
+start_node() {
+    local role=$1 class=$2
+    shift 2
+    if node_status "$role" "$class"; then
+        return
+    fi
+    setsid "$hdfsctl" exec "$SPARK_HOME/bin/spark-class" "$class" "$@" \
+        </dev/null >>"$runtime/log/$role.log" 2>&1 9>&- &
+    printf '%s\n' "$!" > "$runtime/$role.pid"
+}
+
+stop_node() {
+    local role=$1 class=$2
+    if ! node_status "$role" "$class"; then
+        return
+    fi
+    kill -- "$(cat "$runtime/$role.pid")"
+    for ((attempt=0; attempt<20; attempt++)); do
+        if ! node_status "$role" "$class"; then
+            rm -f -- "$runtime/$role.pid"
+            return
+        fi
+        sleep 1
+    done
+    fail "Spark $role did not stop. See $runtime/log/$role.log."
+}
+
+# 通过 Master HTTP JSON 接口核对活动 Worker 数量并打印集群状态
+show_status() {
+    local report
+    node_status master "$master_class" || return 1
+    report=$(curl --fail --silent --noproxy '*' --max-time 3 \
+        "http://127.0.0.1:$master_ui/json/") || return 1
+    python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+if data.get("url") != sys.argv[1] or data.get("aliveworkers") != int(sys.argv[2]):
+    raise SystemExit(1)
+print("Spark Master:", data["url"])
+for worker in data["workers"]:
+    if worker["state"] == "ALIVE":
+        print("Worker {id}: {host}, {cores} cores, {memory} MiB".format(**worker))
+' "$master" "$worker_count" <<< "$report"
+}
+
+# 启用事件日志并以 client 模式向 Spark Standalone 提交作业
+submit_job() {
+    mkdir -p -- "$runtime/events" "$SPARK_LOCAL_DIRS"
+    local event_uri
+    event_uri=$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).as_uri())' \
+        "$runtime/events")
+    "$hdfsctl" exec "$SPARK_HOME/bin/spark-submit" \
+        --master "$master" --deploy-mode client \
+        --conf "spark.driver.host=$SPARK_LOCAL_IP" \
+        --conf "spark.driver.bindAddress=$SPARK_LOCAL_IP" \
+        --conf spark.eventLog.enabled=true --conf "spark.eventLog.dir=$event_uri" "$@"
+}
+
+case "$operation" in
+    start)
+        mkdir -p -- "$runtime/log" "$runtime/worker" "$SPARK_LOCAL_DIRS"
+        exec 9>"$runtime/control.lock"
+        flock -x 9
+        "$hdfsctl" status >/dev/null
+        start_node master "$master_class" --host "$SPARK_LOCAL_IP" \
+            --port "$master_port" --webui-port "$master_ui"
+        for ((index=1; index<=worker_count; index++)); do
+            role=worker
+            if (( index > 1 )); then
+                role="worker-$index"
+            fi
+            mkdir -p -- "$runtime/$role"
+            start_node "$role" "$worker_class" --host "$SPARK_LOCAL_IP" \
+                --webui-port "$((worker_ui + index - 1))" --cores "$worker_cores" \
+                --memory "$worker_memory" --work-dir "$runtime/$role" "$master"
+        done
+        for ((attempt=0; attempt<25; attempt++)); do
+            if show_status; then
+                printf 'Spark Master UI: http://127.0.0.1:%s/\n' "$master_ui"
+                printf 'Spark Worker UI: http://127.0.0.1:%s/\n' "$worker_ui"
+                exit 0
+            fi
+            sleep 1
+        done
+        fail "Spark Worker did not register. See $runtime/log."
+        ;;
+    stop)
+        exec 9>"$runtime/control.lock"
+        flock -x 9
+        for pidfile in "$runtime"/worker*.pid; do
+            if [[ -f $pidfile ]]; then
+                stop_node "$(basename -- "$pidfile" .pid)" "$worker_class"
+            fi
+        done
+        stop_node master "$master_class"
+        ;;
+    status)
+        show_status || fail "Spark Master or Worker is unavailable. See $runtime/log."
+        ;;
+    submit)
+        submit_job "$@"
+        ;;
+    smoke)
+        show_status
+        probe=$(mktemp -d)
+        trap 'rm -rf -- "$probe"' EXIT
+        base_uri=$("$hdfsctl" exec hdfs getconf -confKey fs.defaultFS)
+        remote="/fer2013/_checks/spark-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+        printf 'happy sad\n' > "$probe/part-a.txt"
+        printf 'happy\n' > "$probe/part-b.txt"
+        "$hdfsctl" dfs -mkdir -p "$remote/input"
+        "$hdfsctl" dfs -put "$probe/part-a.txt" "$probe/part-b.txt" "$remote/input/"
+        submit_job --executor-memory 512m --total-executor-cores "$((worker_count * worker_cores))" \
+            "$root/hdfs_smoke.py" "$base_uri$remote/input" "$base_uri$remote/output"
+        "$hdfsctl" dfs -test -e "$remote/output/_SUCCESS"
+        "$hdfsctl" dfs -ls "$remote/output"
+        ;;
+    *) fail 'Unknown operation. Run sparkctl help.' ;;
+esac

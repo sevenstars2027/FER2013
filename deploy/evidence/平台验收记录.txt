@@ -1,0 +1,24 @@
+FER2013 项目平台验收记录
+检查时间：2026-11-24T21:33:04+08:00
+环境：Hadoop 3.5.0、Spark Standalone 3.5.10、Java 17、Python 3.12
+
+YARN 原生 MapReduce WordCount
+Application ID：application_1795527063915_0001
+ResourceManager 状态：FINISHED / SUCCEEDED（MAPREDUCE）
+计数器：2 个 Map，1 个 Reduce
+HDFS 输出：/fer2013/_checks/wordcount-20261124T133107Z-22625/output
+核对结果：happy=2，sad=1
+
+Spark Standalone 读写 HDFS
+Application ID：app-20261124212837-0000
+1 个在线 Worker，2 核，2048 MiB
+事件日志：Executor 0 完成 12 个任务，最高 2 个任务同时执行
+HDFS Parquet 输出：hdfs://127.0.0.1:8020/fer2013/_checks/spark-20261124T132831Z-19207/output
+写入两个 Parquet 分片，生成 _SUCCESS，Spark 读回 happy=2、sad=1。
+
+迁移演练
+在本机另一个目录使用相同版本、不同端口重新部署。
+YARN RPC 28032，WordCount 作业 application_1795527081019_0001 成功。
+Spark RPC 27077，作业 app-20261124213205-0000 成功。
+独立 HDFS 实例读回正确的 Parquet：hdfs://127.0.0.1:28020/fer2013/_checks/spark-20261124T133157Z-25630/output
+测试结束后已停止迁移实例，项目默认实例继续运行。
